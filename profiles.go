@@ -1,9 +1,9 @@
-// Package tlsprofiles holds the TLS client profiles that reproduce the handshakes
-// of iOS apps built with Akamai's Bot Manager Premier SDK, for use with
-// github.com/bogdanfinn/tls-client. Two handshake families exist, Standard and
-// Secondary, in variants keyed on the iOS version reported by the Roolink
-// sensor response. profiles.json carries the same profiles as
-// custom-client definitions for the Python and Node wrappers.
+// Package tlsprofiles holds the TLS client profiles that reproduce the
+// handshakes of iOS apps built with Akamai's Bot Manager Premier SDK, for use
+// with github.com/bogdanfinn/tls-client. Two handshake families exist, Standard
+// and Secondary, in variants keyed on the iOS version reported by the Roolink
+// sensor response. profiles.json carries the same profiles as custom-client
+// definitions for the Python and Node wrappers.
 package tlsprofiles
 
 import (
@@ -13,8 +13,10 @@ import (
 )
 
 var (
-	// StandardIOS27 is the Standard handshake for iOS 27: StandardIOS26_2 with TLS_AES_128_GCM_SHA256 offered last of the TLS 1.3 suites.
-	// JA4 t13d1213h2_d893ac74c21d_7f0f34a4126d.
+	// StandardIOS27 is the Standard handshake for iOS 27 (StandardIOS26_2 with
+	// TLS_AES_128_GCM_SHA256 offered last among TLS 1.3 cipher suites). JA4
+	// sorts the cipher suites, so it shares StandardIOS26_2's JA4
+	// t13d1313h2_f57a46bbacb6_7f0f34a4126d and differs only in JA3.
 	StandardIOS27 = profiles.NewClientProfile(
 		tls.ClientHelloID{
 			Client:               "StandardIOS",
@@ -118,7 +120,7 @@ var (
 		&http2.PriorityParam{},
 		0, false, nil, nil, 0, nil, false,
 	)
-	// StandardIOS26_2 is the Standard handshake for iOS 26.2 and later: the first profile to try.
+	// StandardIOS26_2 is the primary Standard handshake for iOS 26.2 through 26.x.
 	// JA4 t13d1313h2_f57a46bbacb6_7f0f34a4126d.
 	StandardIOS26_2 = profiles.NewClientProfile(
 		tls.ClientHelloID{
@@ -223,8 +225,8 @@ var (
 		&http2.PriorityParam{},
 		0, false, nil, nil, 0, nil, false,
 	)
-	// SecondaryIOS26_2 is the Secondary handshake for iOS 26.2 and later: the fallback when Standard is refused.
-	// JA4 t13d2013h2_a09f3c656075_7f0f34a4126d.
+	// SecondaryIOS26_2 is the fallback Secondary handshake for iOS 26.2 through
+	// 26.x when Standard is refused. JA4 t13d2013h2_a09f3c656075_7f0f34a4126d.
 	SecondaryIOS26_2 = profiles.NewClientProfile(
 		tls.ClientHelloID{
 			Client:               "SecondaryIOS",
@@ -289,7 +291,7 @@ var (
 						}},
 						&tls.SCTExtension{},
 						&tls.KeyShareExtension{KeyShares: []tls.KeyShare{
-							{Group: tls.CurveID(tls.GREASE_PLACEHOLDER), Data: []byte{0} /* TLS_GREASE (0x6a6a) */},
+							{Group: tls.CurveID(tls.GREASE_PLACEHOLDER), Data: []byte{0}},
 							{Group: tls.X25519MLKEM768},
 							{Group: tls.X25519},
 						}},
@@ -334,7 +336,7 @@ var (
 		&http2.PriorityParam{},
 		0, false, nil, nil, 0, nil, false,
 	)
-	// StandardIOS26 is the Standard handshake for iOS 26.0 and 26.1: the first profile to try.
+	// StandardIOS26 is the primary Standard handshake for iOS 26.0 and 26.1.
 	// JA4 t13d1313h2_f57a46bbacb6_7f0f34a4126d.
 	StandardIOS26 = profiles.NewClientProfile(
 		tls.ClientHelloID{
@@ -439,8 +441,8 @@ var (
 		&http2.PriorityParam{},
 		0, false, nil, nil, 0, nil, false,
 	)
-	// SecondaryIOS26 is the Secondary handshake for iOS 26.0 and 26.1: the fallback when Standard is refused.
-	// JA4 t13d2013h2_a09f3c656075_7f0f34a4126d.
+	// SecondaryIOS26 is the fallback Secondary handshake for iOS 26.0 and 26.1
+	// when Standard is refused. JA4 t13d2013h2_a09f3c656075_7f0f34a4126d.
 	SecondaryIOS26 = profiles.NewClientProfile(
 		tls.ClientHelloID{
 			Client:               "SecondaryIOS",
@@ -505,7 +507,7 @@ var (
 						}},
 						&tls.SCTExtension{},
 						&tls.KeyShareExtension{KeyShares: []tls.KeyShare{
-							{Group: tls.CurveID(tls.GREASE_PLACEHOLDER), Data: []byte{0} /* TLS_GREASE (0x6a6a) */},
+							{Group: tls.CurveID(tls.GREASE_PLACEHOLDER), Data: []byte{0}},
 							{Group: tls.X25519MLKEM768},
 							{Group: tls.X25519},
 						}},
@@ -548,7 +550,7 @@ var (
 		&http2.PriorityParam{},
 		0, false, nil, nil, 0, nil, false,
 	)
-	// StandardIOS is the Standard handshake for iOS releases before 26: the first profile to try.
+	// StandardIOS is the primary Standard handshake for iOS versions before 26.
 	// JA4 t13d1314h2_f57a46bbacb6_e42f34c56612.
 	StandardIOS = profiles.NewClientProfile(
 		tls.ClientHelloID{
@@ -647,8 +649,8 @@ var (
 		&http2.PriorityParam{},
 		0, false, nil, nil, 0, nil, false,
 	)
-	// SecondaryIOS is the Secondary handshake for iOS releases before 26: the fallback when Standard is refused.
-	// JA4 t13d2013h2_a09f3c656075_7f0f34a4126d.
+	// SecondaryIOS is the fallback Secondary handshake for iOS versions before
+	// 26 when Standard is refused. JA4 t13d2013h2_a09f3c656075_7f0f34a4126d.
 	SecondaryIOS = profiles.NewClientProfile(
 		tls.ClientHelloID{
 			Client:               "SecondaryIOS",

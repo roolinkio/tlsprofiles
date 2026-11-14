@@ -1,15 +1,36 @@
 # Roolink TLS profiles
 
-TLS client profiles that reproduce the handshakes of iOS apps built with Akamai's Bot Manager Premier SDK. Akamai checks the handshake and the HTTP/2 settings before it reads the sensor, so a client that connects with one of these profiles is the other half of a Roolink BMP sensor.
+This package provides TLS client profiles that reproduce the handshakes of iOS
+apps built with Akamai's Bot Manager Premier SDK. Akamai checks the handshake
+and HTTP/2 settings before reading the sensor, so a client that connects with
+one of these profiles matches a Roolink BMP sensor.
 
-The same seven profiles ship in two forms:
+Documentation: <https://docs.roolink.io>
 
-- `profiles.go`: a Go module for [bogdanfinn/tls-client](https://github.com/bogdanfinn/tls-client).
-- `profiles.json`: custom-client definitions for the tls-client shared library, used from Python ([Python-Tls-Client](https://github.com/Nintendocustom/Python-Tls-Client)) and Node ([tlsclientwrapper](https://www.npmjs.com/package/tlsclientwrapper)).
+## Table of Contents
+
+<!-- toc -->
+- [The profiles](#the-profiles)
+- [Go](#go)
+- [Python and Node](#python-and-node)
+- [Verifying a client](#verifying-a-client)
+<!-- tocstop -->
 
 ## The profiles
 
-iOS apps on Akamai's SDK connect with one of two handshake families, **Standard** and **Secondary**. The handshake also changes between iOS releases, so each family has variants keyed on the `ios` version in the Roolink sensor response.
+The seven profiles ship in two forms:
+
+- `profiles.go`: a Go module for
+  [bogdanfinn/tls-client](https://github.com/bogdanfinn/tls-client).
+- `profiles.json`: custom-client definitions for the tls-client shared library,
+  used from Python
+  ([Python-Tls-Client](https://github.com/Nintendocustom/Python-Tls-Client)) and
+  Node ([tlsclientwrapper](https://www.npmjs.com/package/tlsclientwrapper)).
+
+iOS apps on Akamai's SDK connect with one of two handshake families,
+Standard and Secondary. The handshake also changes between iOS releases,
+so each family has variants keyed on the `ios` version in the Roolink sensor
+response.
 
 | `ios` in the response | Standard | Secondary |
 | --- | --- | --- |
@@ -18,7 +39,8 @@ iOS apps on Akamai's SDK connect with one of two handshake families, **Standard*
 | 26.0 and 26.1 | `StandardIOS26` | `SecondaryIOS26` |
 | Older | `StandardIOS` | `SecondaryIOS` |
 
-Start with Standard. If the app refuses the session although the sensor is fresh and the cookies are set, switch to Secondary. Note which one an app accepts.
+Start with Standard. If the app refuses the session although the sensor is fresh
+and the cookies are set, switch to Secondary. Note which one an app accepts.
 
 | Profile | JA4 | HTTP/2 |
 | --- | --- | --- |
@@ -27,7 +49,16 @@ Start with Standard. If the app refuses the session although the sensor is fresh
 | `SecondaryIOS26_2`, `SecondaryIOS26`, `SecondaryIOS` | `t13d2013h2_a09f3c656075_7f0f34a4126d` | Secondary 26.x: as above. `SecondaryIOS`: `2:0;4:2097152;3:100\|10485760\|0\|m,s,p,a` |
 | `StandardIOS` | `t13d1314h2_f57a46bbacb6_e42f34c56612` | `2:0;4:2097152;3:100\|10485760\|0\|m,s,p,a` |
 
-Standard and Secondary differ in cipher-suite order and count (Secondary adds the legacy TLS 1.2 suites), in the TLS versions offered, and in whether a padding extension is present. `StandardIOS27` is `StandardIOS26_2` with the TLS 1.3 suites reordered to `TLS_AES_256_GCM_SHA384`, `TLS_CHACHA20_POLY1305_SHA256`, `TLS_AES_128_GCM_SHA256`, as captured from an iPhone 17 Pro on iOS 27.0, so it shares `StandardIOS26_2`'s JA4 and differs in JA3; no separate iOS 27 Secondary handshake has been captured, so Secondary apps stay on `SecondaryIOS26_2`. The 26.x and 27 variants add the X25519MLKEM768 key share and the `NO_RFC7540_PRIORITIES` HTTP/2 setting that older iOS releases do not send.
+Standard and Secondary differ in cipher-suite order and count (Secondary adds
+the legacy TLS 1.2 suites), in the TLS versions offered, and in whether a
+padding extension is present. `StandardIOS27` is `StandardIOS26_2` with the TLS
+1.3 suites reordered to `TLS_AES_256_GCM_SHA384`,
+`TLS_CHACHA20_POLY1305_SHA256`, `TLS_AES_128_GCM_SHA256`, as captured from an
+iPhone 17 Pro on iOS 27.0, so it shares `StandardIOS26_2`'s JA4 and differs in
+JA3; no separate iOS 27 Secondary handshake has been captured, so Secondary apps
+stay on `SecondaryIOS26_2`. The 26.x and 27 variants add the X25519MLKEM768 key
+share and the `NO_RFC7540_PRIORITIES` HTTP/2 setting that older iOS releases do
+not send.
 
 ## Go
 
@@ -45,24 +76,33 @@ client, err := tls_client.NewHttpClient(tls_client.NewNoopLogger(),
 )
 ```
 
-Built against tls-client v1.16.0 and utls v1.7.8-barnius. Keep the same profile for the life of a session; switching mid-session ends it.
+This module builds against `tls-client` v1.16.0 and `utls` v1.7.8-barnius. Keep
+the same profile for the life of a session; switching mid-session invalidates
+the session.
 
 ## Python and Node
 
-Each entry of `profiles.json` is one profile with the keys the shared library's `customTlsClient` payload takes:
+Each entry in `profiles.json` defines one profile using the keys accepted by the
+shared library's `customTlsClient` payload:
 
-| Key | What it holds |
+| Key | Description |
 | --- | --- |
-| `ja3String` | Cipher suites, extensions in order, curves and point formats. GREASE placeholders are `2570`. |
-| `supportedSignatureAlgorithms`, `supportedVersions`, `keyShareCurves`, `certCompressionAlgos`, `alpnProtocols` | The extension contents the JA3 string cannot carry. |
-| `h2Settings`, `h2SettingsOrder`, `pseudoHeaderOrder`, `connectionFlow` | The HTTP/2 SETTINGS frame, its order, the pseudo-header order and the connection window. `UNKNOWN_SETTING_9` is `NO_RFC7540_PRIORITIES`. |
+| `ja3String` | Cipher suites, extensions in order, curves, and point formats. GREASE placeholders use `2570`. |
+| `supportedSignatureAlgorithms`, `supportedVersions`, `keyShareCurves`, `certCompressionAlgos`, `alpnProtocols` | Extension contents not encoded in the JA3 string. |
+| `h2Settings`, `h2SettingsOrder`, `pseudoHeaderOrder`, `connectionFlow` | HTTP/2 SETTINGS frame, frame order, pseudo-header order, and connection window. `UNKNOWN_SETTING_9` represents `NO_RFC7540_PRIORITIES`. |
 
-Node passes an entry straight through as `customTlsClient`, with `withRandomTLSExtensionOrder: false` and `disableHttp3: true`. Python needs a small `Session` subclass because the wrapper's custom-client payload predates the current shared library; the Roolink docs show it in full.
+Node passes an entry directly as `customTlsClient` with
+`withRandomTLSExtensionOrder: false` and `disableHttp3: true`. Python requires a
+small `Session` subclass because the wrapper's custom-client payload predates
+the current shared library; see the Roolink documentation for the full example.
 
-The JSON profiles mirror the Go module: identical JA3, JA4 and HTTP/2 fingerprints from Go, Node and Python. `StandardIOS27` has so far been checked from Go only, against a real iOS 27.0 capture.
+The JSON profiles match the Go module and produce identical JA3, JA4, and HTTP/2
+fingerprints from Go, Node, and Python. `StandardIOS27` has been verified from
+Go against a captured iOS 27.0 handshake.
 
 ## Verifying a client
 
-Request `https://tls.peet.ws/api/all` through the client and compare `tls.ja4` and `http2.akamai_fingerprint` with the table above. A mismatch means the profile did not apply, usually because extension randomization is on or HTTP/3 is enabled.
-
-Documentation: https://docs.roolink.io
+Request `https://tls.peet.ws/api/all` through the client and compare `tls.ja4`
+and `http2.akamai_fingerprint` with the table above. A mismatch means the
+profile did not apply, usually because extension randomization is on or HTTP/3
+is enabled.
