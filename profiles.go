@@ -17,744 +17,443 @@ var (
 	// TLS_AES_128_GCM_SHA256 offered last among TLS 1.3 cipher suites). JA4
 	// sorts the cipher suites, so it shares StandardIOS26_2's JA4
 	// t13d1313h2_f57a46bbacb6_7f0f34a4126d and differs only in JA3.
-	StandardIOS27 = profiles.NewClientProfile(
-		tls.ClientHelloID{
-			Client:               "StandardIOS",
-			RandomExtensionOrder: false,
-			Version:              "1.0.0",
-			Seed:                 nil,
-			SpecFactory: func() (tls.ClientHelloSpec, error) {
-				clientHello := tls.ClientHelloSpec{
-					CipherSuites: []uint16{
-						tls.GREASE_PLACEHOLDER,
-						0x1302,
-						0x1303,
-						0x1301,
-						0xc02c,
-						0xc030,
-						0xc02b,
-						0xcca9,
-						0xc02f,
-						0xcca8,
-						0xc00a,
-						0xc009,
-						0xc014,
-						0xc013,
-					},
-					CompressionMethods: []uint8{tls.CompressionNone},
-					Extensions: []tls.TLSExtension{
-						&tls.UtlsGREASEExtension{},
-						&tls.SNIExtension{},
-						&tls.ExtendedMasterSecretExtension{},
-						&tls.RenegotiationInfoExtension{Renegotiation: tls.RenegotiateOnceAsClient},
-						&tls.SupportedCurvesExtension{Curves: []tls.CurveID{
-							tls.CurveID(tls.GREASE_PLACEHOLDER),
-							0x11ec,
-							0x001d,
-							0x0017,
-							0x0018,
-							0x0019,
-						}},
-						&tls.SupportedPointsExtension{SupportedPoints: []byte{
-							tls.PointFormatUncompressed,
-						}},
-						&tls.ALPNExtension{AlpnProtocols: []string{"h2", "http/1.1"}},
-						&tls.StatusRequestExtension{},
-						&tls.SignatureAlgorithmsExtension{SupportedSignatureAlgorithms: []tls.SignatureScheme{
-							0x0403,
-							0x0804,
-							0x0401,
-							0x0503,
-							0x0805,
-							0x0805,
-							0x0501,
-							0x0806,
-							0x0601,
-							0x0201,
-						}},
-						&tls.SCTExtension{},
-						&tls.KeyShareExtension{KeyShares: []tls.KeyShare{
-							{Group: tls.CurveID(tls.GREASE_PLACEHOLDER), Data: []byte{0}},
-							{Group: tls.X25519MLKEM768},
-							{Group: tls.X25519},
-						}},
-						&tls.PSKKeyExchangeModesExtension{Modes: []uint8{
-							tls.PskModeDHE,
-						}},
-						&tls.SupportedVersionsExtension{Versions: []uint16{
-							tls.GREASE_PLACEHOLDER,
-							tls.VersionTLS13,
-							tls.VersionTLS12,
-						}},
-						&tls.UtlsCompressCertExtension{Algorithms: []tls.CertCompressionAlgo{
-							tls.CertCompressionZlib,
-						}},
-						&tls.UtlsGREASEExtension{},
-						&tls.UtlsPaddingExtension{GetPaddingLen: tls.BoringPaddingStyle},
-					},
-				}
-				return clientHello, nil
-			},
-			Weights: &tls.Weights{},
-		},
-		map[http2.SettingID]uint32{
-			http2.SettingEnablePush:           0,
-			http2.SettingMaxConcurrentStreams: 100,
-			http2.SettingInitialWindowSize:    2097152,
-			9:                                 1,
-		},
-		[]http2.SettingID{
-			http2.SettingEnablePush,
-			http2.SettingInitialWindowSize,
-			http2.SettingMaxConcurrentStreams,
-			9,
-		},
-		[]string{
-			":method",
-			":scheme",
-			":path",
-			":authority",
-		},
-		uint32(10485760),
-		[]http2.Priority{},
-		&http2.PriorityParam{},
-		0, false, nil, nil, 0, nil, false,
-	)
+	StandardIOS27 = newProfile("StandardIOS", &tls.Weights{}, settingsIOS26(), func() tls.ClientHelloSpec {
+		return standardIOS26Spec([]uint16{
+			tls.GREASE_PLACEHOLDER,
+			0x1302,
+			0x1303,
+			0x1301,
+			0xc02c,
+			0xc030,
+			0xc02b,
+			0xcca9,
+			0xc02f,
+			0xcca8,
+			0xc00a,
+			0xc009,
+			0xc014,
+			0xc013,
+		})
+	})
 	// StandardIOS26_2 is the primary Standard handshake for iOS 26.2 through 26.x.
 	// JA4 t13d1313h2_f57a46bbacb6_7f0f34a4126d.
-	StandardIOS26_2 = profiles.NewClientProfile(
-		tls.ClientHelloID{
-			Client:               "StandardIOS",
-			RandomExtensionOrder: false,
-			Version:              "1.0.0",
-			Seed:                 nil,
-			SpecFactory: func() (tls.ClientHelloSpec, error) {
-				clientHello := tls.ClientHelloSpec{
-					CipherSuites: []uint16{
-						tls.GREASE_PLACEHOLDER,
-						0x1302,
-						0x1301,
-						0x1303,
-						0xc02c,
-						0xc030,
-						0xc02b,
-						0xcca9,
-						0xc02f,
-						0xcca8,
-						0xc00a,
-						0xc009,
-						0xc014,
-						0xc013,
-					},
-					CompressionMethods: []uint8{tls.CompressionNone},
-					Extensions: []tls.TLSExtension{
-						&tls.UtlsGREASEExtension{},
-						&tls.SNIExtension{},
-						&tls.ExtendedMasterSecretExtension{},
-						&tls.RenegotiationInfoExtension{Renegotiation: tls.RenegotiateOnceAsClient},
-						&tls.SupportedCurvesExtension{Curves: []tls.CurveID{
-							tls.CurveID(tls.GREASE_PLACEHOLDER),
-							0x11ec,
-							0x001d,
-							0x0017,
-							0x0018,
-							0x0019,
-						}},
-						&tls.SupportedPointsExtension{SupportedPoints: []byte{
-							tls.PointFormatUncompressed,
-						}},
-						&tls.ALPNExtension{AlpnProtocols: []string{"h2", "http/1.1"}},
-						&tls.StatusRequestExtension{},
-						&tls.SignatureAlgorithmsExtension{SupportedSignatureAlgorithms: []tls.SignatureScheme{
-							0x0403,
-							0x0804,
-							0x0401,
-							0x0503,
-							0x0805,
-							0x0805,
-							0x0501,
-							0x0806,
-							0x0601,
-							0x0201,
-						}},
-						&tls.SCTExtension{},
-						&tls.KeyShareExtension{KeyShares: []tls.KeyShare{
-							{Group: tls.CurveID(tls.GREASE_PLACEHOLDER), Data: []byte{0}},
-							{Group: tls.X25519MLKEM768},
-							{Group: tls.X25519},
-						}},
-						&tls.PSKKeyExchangeModesExtension{Modes: []uint8{
-							tls.PskModeDHE,
-						}},
-						&tls.SupportedVersionsExtension{Versions: []uint16{
-							tls.GREASE_PLACEHOLDER,
-							tls.VersionTLS13,
-							tls.VersionTLS12,
-						}},
-						&tls.UtlsCompressCertExtension{Algorithms: []tls.CertCompressionAlgo{
-							tls.CertCompressionZlib,
-						}},
-						&tls.UtlsGREASEExtension{},
-						&tls.UtlsPaddingExtension{GetPaddingLen: tls.BoringPaddingStyle},
-					},
-				}
-				return clientHello, nil
-			},
-			Weights: &tls.Weights{},
-		},
-		map[http2.SettingID]uint32{
-			http2.SettingEnablePush:           0,
-			http2.SettingMaxConcurrentStreams: 100,
-			http2.SettingInitialWindowSize:    2097152,
-			9:                                 1,
-		},
-		[]http2.SettingID{
-			http2.SettingEnablePush,
-			http2.SettingInitialWindowSize,
-			http2.SettingMaxConcurrentStreams,
-			9,
-		},
-		[]string{
-			":method",
-			":scheme",
-			":path",
-			":authority",
-		},
-		uint32(10485760),
-		[]http2.Priority{},
-		&http2.PriorityParam{},
-		0, false, nil, nil, 0, nil, false,
-	)
+	StandardIOS26_2 = newProfile("StandardIOS", &tls.Weights{}, settingsIOS26(), func() tls.ClientHelloSpec {
+		return standardIOS26Spec([]uint16{
+			tls.GREASE_PLACEHOLDER,
+			0x1302,
+			0x1301,
+			0x1303,
+			0xc02c,
+			0xc030,
+			0xc02b,
+			0xcca9,
+			0xc02f,
+			0xcca8,
+			0xc00a,
+			0xc009,
+			0xc014,
+			0xc013,
+		})
+	})
 	// SecondaryIOS26_2 is the fallback Secondary handshake for iOS 26.2 through
 	// 26.x when Standard is refused. JA4 t13d2013h2_a09f3c656075_7f0f34a4126d.
-	SecondaryIOS26_2 = profiles.NewClientProfile(
-		tls.ClientHelloID{
-			Client:               "SecondaryIOS",
-			RandomExtensionOrder: false,
-			Version:              "1.0.0",
-			Seed:                 nil,
-			SpecFactory: func() (tls.ClientHelloSpec, error) {
-				return tls.ClientHelloSpec{
-					CipherSuites: []uint16{
-						tls.GREASE_PLACEHOLDER,
-						tls.TLS_AES_256_GCM_SHA384,
-						tls.TLS_CHACHA20_POLY1305_SHA256,
-						tls.TLS_AES_128_GCM_SHA256,
-						tls.TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384,
-						tls.TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256,
-						tls.TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256,
-						tls.TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384,
-						tls.TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256,
-						tls.TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256,
-						tls.TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA,
-						tls.TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA,
-						tls.TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA,
-						tls.TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA,
-						tls.TLS_RSA_WITH_AES_256_GCM_SHA384,
-						tls.TLS_RSA_WITH_AES_128_GCM_SHA256,
-						tls.TLS_RSA_WITH_AES_256_CBC_SHA,
-						tls.TLS_RSA_WITH_AES_128_CBC_SHA,
-						tls.TLS_ECDHE_ECDSA_WITH_3DES_EDE_CBC_SHA,
-						tls.TLS_ECDHE_RSA_WITH_3DES_EDE_CBC_SHA,
-						tls.TLS_RSA_WITH_3DES_EDE_CBC_SHA,
-					},
-					CompressionMethods: []uint8{
-						tls.CompressionNone,
-					},
-					Extensions: []tls.TLSExtension{
-						&tls.UtlsGREASEExtension{},
-						&tls.SNIExtension{},
-						&tls.ExtendedMasterSecretExtension{},
-						&tls.RenegotiationInfoExtension{Renegotiation: tls.RenegotiateNever},
-						&tls.SupportedCurvesExtension{Curves: []tls.CurveID{
-							tls.CurveID(tls.GREASE_PLACEHOLDER),
-							tls.X25519MLKEM768,
-							tls.X25519,
-							tls.CurveP256,
-							tls.CurveP384,
-							tls.CurveP521,
-						}},
-						&tls.SupportedPointsExtension{SupportedPoints: []byte{0x00}},
-						&tls.ALPNExtension{AlpnProtocols: []string{"h2", "http/1.1"}},
-						&tls.StatusRequestExtension{},
-						&tls.SignatureAlgorithmsExtension{SupportedSignatureAlgorithms: []tls.SignatureScheme{
-							tls.ECDSAWithP256AndSHA256,
-							tls.PSSWithSHA256,
-							tls.PKCS1WithSHA256,
-							tls.ECDSAWithP384AndSHA384,
-							tls.PSSWithSHA384,
-							tls.PSSWithSHA384,
-							tls.PKCS1WithSHA384,
-							tls.PSSWithSHA512,
-							tls.PKCS1WithSHA512,
-							tls.PKCS1WithSHA1,
-						}},
-						&tls.SCTExtension{},
-						&tls.KeyShareExtension{KeyShares: []tls.KeyShare{
-							{Group: tls.CurveID(tls.GREASE_PLACEHOLDER), Data: []byte{0}},
-							{Group: tls.X25519MLKEM768},
-							{Group: tls.X25519},
-						}},
-						&tls.PSKKeyExchangeModesExtension{Modes: []uint8{
-							tls.PskModeDHE,
-						}},
-						&tls.SupportedVersionsExtension{Versions: []uint16{
-							tls.GREASE_PLACEHOLDER,
-							tls.VersionTLS13,
-							tls.VersionTLS12,
-							tls.VersionTLS11,
-							tls.VersionTLS10,
-						}},
-						&tls.UtlsCompressCertExtension{Algorithms: []tls.CertCompressionAlgo{
-							tls.CertCompressionZlib,
-						}},
-						&tls.UtlsGREASEExtension{},
-					},
-				}, nil
-			},
-		},
-		map[http2.SettingID]uint32{
-			http2.SettingEnablePush:           0,
-			http2.SettingInitialWindowSize:    2097152,
-			http2.SettingMaxConcurrentStreams: 100,
-			9:                                 1,
-		},
-		[]http2.SettingID{
-			http2.SettingEnablePush,
-			http2.SettingInitialWindowSize,
-			http2.SettingMaxConcurrentStreams,
-			9,
-		},
-		[]string{
-			":method",
-			":scheme",
-			":path",
-			":authority",
-		},
-		uint32(10485760),
-		[]http2.Priority{},
-		&http2.PriorityParam{},
-		0, false, nil, nil, 0, nil, false,
-	)
+	SecondaryIOS26_2 = newProfile("SecondaryIOS", nil, settingsIOS26(), func() tls.ClientHelloSpec {
+		return secondaryIOS26Spec([]uint16{
+			tls.GREASE_PLACEHOLDER,
+			tls.VersionTLS13,
+			tls.VersionTLS12,
+			tls.VersionTLS11,
+			tls.VersionTLS10,
+		})
+	})
 	// StandardIOS26 is the primary Standard handshake for iOS 26.0 and 26.1.
 	// JA4 t13d1313h2_f57a46bbacb6_7f0f34a4126d.
-	StandardIOS26 = profiles.NewClientProfile(
-		tls.ClientHelloID{
-			Client:               "StandardIOS",
-			RandomExtensionOrder: false,
-			Version:              "1.0.0",
-			Seed:                 nil,
-			SpecFactory: func() (tls.ClientHelloSpec, error) {
-				clientHello := tls.ClientHelloSpec{
-					CipherSuites: []uint16{
-						tls.GREASE_PLACEHOLDER,
-						0x1302,
-						0x1303,
-						0x1301,
-						0xc02c,
-						0xc02b,
-						0xcca9,
-						0xc030,
-						0xc02f,
-						0xcca8,
-						0xc00a,
-						0xc009,
-						0xc014,
-						0xc013,
-					},
-					CompressionMethods: []uint8{tls.CompressionNone},
-					Extensions: []tls.TLSExtension{
-						&tls.UtlsGREASEExtension{},
-						&tls.SNIExtension{},
-						&tls.ExtendedMasterSecretExtension{},
-						&tls.RenegotiationInfoExtension{Renegotiation: tls.RenegotiateOnceAsClient},
-						&tls.SupportedCurvesExtension{Curves: []tls.CurveID{
-							tls.CurveID(tls.GREASE_PLACEHOLDER),
-							0x11ec,
-							0x001d,
-							0x0017,
-							0x0018,
-							0x0019,
-						}},
-						&tls.SupportedPointsExtension{SupportedPoints: []byte{
-							tls.PointFormatUncompressed,
-						}},
-						&tls.ALPNExtension{AlpnProtocols: []string{"h2", "http/1.1"}},
-						&tls.StatusRequestExtension{},
-						&tls.SignatureAlgorithmsExtension{SupportedSignatureAlgorithms: []tls.SignatureScheme{
-							0x0403,
-							0x0804,
-							0x0401,
-							0x0503,
-							0x0805,
-							0x0805,
-							0x0501,
-							0x0806,
-							0x0601,
-							0x0201,
-						}},
-						&tls.SCTExtension{},
-						&tls.KeyShareExtension{KeyShares: []tls.KeyShare{
-							{Group: tls.CurveID(tls.GREASE_PLACEHOLDER), Data: []byte{0}},
-							{Group: tls.X25519MLKEM768},
-							{Group: tls.X25519},
-						}},
-						&tls.PSKKeyExchangeModesExtension{Modes: []uint8{
-							tls.PskModeDHE,
-						}},
-						&tls.SupportedVersionsExtension{Versions: []uint16{
-							tls.GREASE_PLACEHOLDER,
-							tls.VersionTLS13,
-							tls.VersionTLS12,
-						}},
-						&tls.UtlsCompressCertExtension{Algorithms: []tls.CertCompressionAlgo{
-							tls.CertCompressionZlib,
-						}},
-						&tls.UtlsGREASEExtension{},
-						&tls.UtlsPaddingExtension{GetPaddingLen: tls.BoringPaddingStyle},
-					},
-				}
-				return clientHello, nil
-			},
-			Weights: &tls.Weights{},
-		},
-		map[http2.SettingID]uint32{
-			http2.SettingEnablePush:           0,
-			http2.SettingMaxConcurrentStreams: 100,
-			http2.SettingInitialWindowSize:    2097152,
-			9:                                 1,
-		},
-		[]http2.SettingID{
-			http2.SettingEnablePush,
-			http2.SettingInitialWindowSize,
-			http2.SettingMaxConcurrentStreams,
-			9,
-		},
-		[]string{
-			":method",
-			":scheme",
-			":path",
-			":authority",
-		},
-		uint32(10485760),
-		[]http2.Priority{},
-		&http2.PriorityParam{},
-		0, false, nil, nil, 0, nil, false,
-	)
+	StandardIOS26 = newProfile("StandardIOS", &tls.Weights{}, settingsIOS26(), func() tls.ClientHelloSpec {
+		return standardIOS26Spec([]uint16{
+			tls.GREASE_PLACEHOLDER,
+			0x1302,
+			0x1303,
+			0x1301,
+			0xc02c,
+			0xc02b,
+			0xcca9,
+			0xc030,
+			0xc02f,
+			0xcca8,
+			0xc00a,
+			0xc009,
+			0xc014,
+			0xc013,
+		})
+	})
 	// SecondaryIOS26 is the fallback Secondary handshake for iOS 26.0 and 26.1
 	// when Standard is refused. JA4 t13d2013h2_a09f3c656075_7f0f34a4126d.
-	SecondaryIOS26 = profiles.NewClientProfile(
+	SecondaryIOS26 = newProfile("SecondaryIOS", nil, settingsIOS26(), func() tls.ClientHelloSpec {
+		return secondaryIOS26Spec([]uint16{
+			tls.GREASE_PLACEHOLDER,
+			tls.VersionTLS13,
+			tls.VersionTLS12,
+		})
+	})
+	// StandardIOS is the primary Standard handshake for iOS versions before 26.
+	// JA4 t13d1314h2_f57a46bbacb6_e42f34c56612.
+	StandardIOS = newProfile("StandardIOS", &tls.Weights{}, settingsIOS(), standardIOSSpec)
+	// SecondaryIOS is the fallback Secondary handshake for iOS versions before
+	// 26 when Standard is refused. JA4 t13d2013h2_a09f3c656075_7f0f34a4126d.
+	SecondaryIOS = newProfile("SecondaryIOS", nil, settingsIOS(), secondaryIOSSpec)
+)
+
+// http2Settings is the HTTP/2 SETTINGS frame a profile sends: the values, and
+// the order they are sent in.
+type http2Settings struct {
+	values map[http2.SettingID]uint32
+	order  []http2.SettingID
+}
+
+// newProfile returns a profile named client that builds each ClientHello with
+// spec and sends settings. The pseudo-header order, connection window, and
+// priorities are the same in every iOS release.
+func newProfile(client string, weights *tls.Weights, settings http2Settings, spec func() tls.ClientHelloSpec) profiles.ClientProfile {
+	return profiles.NewClientProfile(
 		tls.ClientHelloID{
-			Client:               "SecondaryIOS",
+			Client:               client,
 			RandomExtensionOrder: false,
 			Version:              "1.0.0",
 			Seed:                 nil,
 			SpecFactory: func() (tls.ClientHelloSpec, error) {
-				return tls.ClientHelloSpec{
-					CipherSuites: []uint16{
-						tls.GREASE_PLACEHOLDER,
-						tls.TLS_AES_256_GCM_SHA384,
-						tls.TLS_CHACHA20_POLY1305_SHA256,
-						tls.TLS_AES_128_GCM_SHA256,
-						tls.TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384,
-						tls.TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256,
-						tls.TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256,
-						tls.TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384,
-						tls.TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256,
-						tls.TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256,
-						tls.TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA,
-						tls.TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA,
-						tls.TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA,
-						tls.TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA,
-						tls.TLS_RSA_WITH_AES_256_GCM_SHA384,
-						tls.TLS_RSA_WITH_AES_128_GCM_SHA256,
-						tls.TLS_RSA_WITH_AES_256_CBC_SHA,
-						tls.TLS_RSA_WITH_AES_128_CBC_SHA,
-						tls.TLS_ECDHE_ECDSA_WITH_3DES_EDE_CBC_SHA,
-						tls.TLS_ECDHE_RSA_WITH_3DES_EDE_CBC_SHA,
-						tls.TLS_RSA_WITH_3DES_EDE_CBC_SHA,
-					},
-					CompressionMethods: []uint8{
-						tls.CompressionNone,
-					},
-					Extensions: []tls.TLSExtension{
-						&tls.UtlsGREASEExtension{},
-						&tls.SNIExtension{},
-						&tls.ExtendedMasterSecretExtension{},
-						&tls.RenegotiationInfoExtension{Renegotiation: tls.RenegotiateNever},
-						&tls.SupportedCurvesExtension{Curves: []tls.CurveID{
-							tls.CurveID(tls.GREASE_PLACEHOLDER),
-							tls.X25519MLKEM768,
-							tls.X25519,
-							tls.CurveP256,
-							tls.CurveP384,
-							tls.CurveP521,
-						}},
-						&tls.SupportedPointsExtension{SupportedPoints: []byte{0x00}},
-						&tls.ALPNExtension{AlpnProtocols: []string{"h2", "http/1.1"}},
-						&tls.StatusRequestExtension{},
-						&tls.SignatureAlgorithmsExtension{SupportedSignatureAlgorithms: []tls.SignatureScheme{
-							tls.ECDSAWithP256AndSHA256,
-							tls.PSSWithSHA256,
-							tls.PKCS1WithSHA256,
-							tls.ECDSAWithP384AndSHA384,
-							tls.PSSWithSHA384,
-							tls.PSSWithSHA384,
-							tls.PKCS1WithSHA384,
-							tls.PSSWithSHA512,
-							tls.PKCS1WithSHA512,
-							tls.PKCS1WithSHA1,
-						}},
-						&tls.SCTExtension{},
-						&tls.KeyShareExtension{KeyShares: []tls.KeyShare{
-							{Group: tls.CurveID(tls.GREASE_PLACEHOLDER), Data: []byte{0}},
-							{Group: tls.X25519MLKEM768},
-							{Group: tls.X25519},
-						}},
-						&tls.PSKKeyExchangeModesExtension{Modes: []uint8{
-							tls.PskModeDHE,
-						}},
-						&tls.SupportedVersionsExtension{Versions: []uint16{
-							tls.GREASE_PLACEHOLDER,
-							tls.VersionTLS13,
-							tls.VersionTLS12,
-						}},
-						&tls.UtlsCompressCertExtension{Algorithms: []tls.CertCompressionAlgo{
-							tls.CertCompressionZlib,
-						}},
-						&tls.UtlsGREASEExtension{},
-					},
-				}, nil
+				return spec(), nil
 			},
+			Weights: weights,
 		},
-		map[http2.SettingID]uint32{
+		settings.values,
+		settings.order,
+		[]string{
+			":method",
+			":scheme",
+			":path",
+			":authority",
+		},
+		uint32(10485760),
+		[]http2.Priority{},
+		&http2.PriorityParam{},
+		0, false, nil, nil, 0, nil, false,
+	)
+}
+
+// settingsIOS returns the SETTINGS frame of iOS releases before 26.
+func settingsIOS() http2Settings {
+	return http2Settings{
+		values: map[http2.SettingID]uint32{
+			http2.SettingEnablePush:           0,
+			http2.SettingInitialWindowSize:    2097152,
+			http2.SettingMaxConcurrentStreams: 100,
+		},
+		order: []http2.SettingID{
+			http2.SettingEnablePush,
+			http2.SettingInitialWindowSize,
+			http2.SettingMaxConcurrentStreams,
+		},
+	}
+}
+
+// settingsIOS26 returns the SETTINGS frame of iOS 26 and later, which adds
+// NO_RFC7540_PRIORITIES (setting 9) to the one of earlier releases.
+func settingsIOS26() http2Settings {
+	return http2Settings{
+		values: map[http2.SettingID]uint32{
 			http2.SettingEnablePush:           0,
 			http2.SettingInitialWindowSize:    2097152,
 			http2.SettingMaxConcurrentStreams: 100,
 			9:                                 1,
 		},
-		[]http2.SettingID{
+		order: []http2.SettingID{
 			http2.SettingEnablePush,
 			http2.SettingInitialWindowSize,
 			http2.SettingMaxConcurrentStreams,
 			9,
 		},
-		[]string{
-			":method",
-			":scheme",
-			":path",
-			":authority",
+	}
+}
+
+// standardIOS26Spec returns the Standard ClientHello of iOS 26 and later,
+// offering cipherSuites. The releases differ only in the cipher suite order.
+func standardIOS26Spec(cipherSuites []uint16) tls.ClientHelloSpec {
+	return tls.ClientHelloSpec{
+		CipherSuites:       cipherSuites,
+		CompressionMethods: []uint8{tls.CompressionNone},
+		Extensions: []tls.TLSExtension{
+			&tls.UtlsGREASEExtension{},
+			&tls.SNIExtension{},
+			&tls.ExtendedMasterSecretExtension{},
+			&tls.RenegotiationInfoExtension{Renegotiation: tls.RenegotiateOnceAsClient},
+			&tls.SupportedCurvesExtension{Curves: []tls.CurveID{
+				tls.CurveID(tls.GREASE_PLACEHOLDER),
+				0x11ec,
+				0x001d,
+				0x0017,
+				0x0018,
+				0x0019,
+			}},
+			&tls.SupportedPointsExtension{SupportedPoints: []byte{
+				tls.PointFormatUncompressed,
+			}},
+			&tls.ALPNExtension{AlpnProtocols: []string{"h2", "http/1.1"}},
+			&tls.StatusRequestExtension{},
+			&tls.SignatureAlgorithmsExtension{SupportedSignatureAlgorithms: []tls.SignatureScheme{
+				0x0403,
+				0x0804,
+				0x0401,
+				0x0503,
+				0x0805,
+				0x0805,
+				0x0501,
+				0x0806,
+				0x0601,
+				0x0201,
+			}},
+			&tls.SCTExtension{},
+			&tls.KeyShareExtension{KeyShares: []tls.KeyShare{
+				{Group: tls.CurveID(tls.GREASE_PLACEHOLDER), Data: []byte{0}},
+				{Group: tls.X25519MLKEM768},
+				{Group: tls.X25519},
+			}},
+			&tls.PSKKeyExchangeModesExtension{Modes: []uint8{
+				tls.PskModeDHE,
+			}},
+			&tls.SupportedVersionsExtension{Versions: []uint16{
+				tls.GREASE_PLACEHOLDER,
+				tls.VersionTLS13,
+				tls.VersionTLS12,
+			}},
+			&tls.UtlsCompressCertExtension{Algorithms: []tls.CertCompressionAlgo{
+				tls.CertCompressionZlib,
+			}},
+			&tls.UtlsGREASEExtension{},
+			&tls.UtlsPaddingExtension{GetPaddingLen: tls.BoringPaddingStyle},
 		},
-		uint32(10485760),
-		[]http2.Priority{},
-		&http2.PriorityParam{},
-		0, false, nil, nil, 0, nil, false,
-	)
-	// StandardIOS is the primary Standard handshake for iOS versions before 26.
-	// JA4 t13d1314h2_f57a46bbacb6_e42f34c56612.
-	StandardIOS = profiles.NewClientProfile(
-		tls.ClientHelloID{
-			Client:               "StandardIOS",
-			RandomExtensionOrder: false,
-			Version:              "1.0.0",
-			Seed:                 nil,
-			SpecFactory: func() (tls.ClientHelloSpec, error) {
-				clientHello := tls.ClientHelloSpec{
-					CipherSuites: []uint16{
-						tls.GREASE_PLACEHOLDER,
-						0x1301,
-						0x1302,
-						0x1303,
-						0xc02c,
-						0xc02b,
-						0xcca9,
-						0xc030,
-						0xc02f,
-						0xcca8,
-						0xc00a,
-						0xc009,
-						0xc014,
-						0xc013,
-					},
-					CompressionMethods: []uint8{tls.CompressionNone},
-					Extensions: []tls.TLSExtension{
-						&tls.UtlsGREASEExtension{},
-						&tls.SNIExtension{},
-						&tls.ExtendedMasterSecretExtension{},
-						&tls.RenegotiationInfoExtension{Renegotiation: tls.RenegotiateNever},
-						&tls.SupportedCurvesExtension{Curves: []tls.CurveID{
-							tls.CurveID(tls.GREASE_PLACEHOLDER),
-							tls.X25519,
-							tls.CurveP256,
-							tls.CurveP384,
-							tls.CurveP521,
-						}},
-						&tls.SupportedPointsExtension{SupportedPoints: []byte{0}},
-						&tls.ALPNExtension{AlpnProtocols: []string{"h2", "http/1.1"}},
-						&tls.StatusRequestExtension{},
-						&tls.SignatureAlgorithmsExtension{SupportedSignatureAlgorithms: []tls.SignatureScheme{
-							tls.ECDSAWithP256AndSHA256,
-							tls.PSSWithSHA256,
-							tls.PKCS1WithSHA256,
-							tls.ECDSAWithP384AndSHA384,
-							tls.PSSWithSHA384,
-							tls.PSSWithSHA384,
-							tls.PKCS1WithSHA384,
-							tls.PSSWithSHA512,
-							tls.PKCS1WithSHA512,
-							tls.PKCS1WithSHA1,
-						}},
-						&tls.SCTExtension{},
-						&tls.KeyShareExtension{KeyShares: []tls.KeyShare{
-							{Group: tls.CurveID(tls.GREASE_PLACEHOLDER), Data: []byte{0}},
-							{Group: tls.X25519},
-						}},
-						&tls.PSKKeyExchangeModesExtension{Modes: []uint8{
-							tls.PskModeDHE,
-						}},
-						&tls.SupportedVersionsExtension{Versions: []uint16{
-							tls.GREASE_PLACEHOLDER,
-							tls.VersionTLS13,
-							tls.VersionTLS12,
-						}},
-						&tls.UtlsCompressCertExtension{Algorithms: []tls.CertCompressionAlgo{
-							tls.CertCompressionZlib,
-						}},
-						&tls.UtlsGREASEExtension{},
-						&tls.UtlsPaddingExtension{GetPaddingLen: tls.BoringPaddingStyle},
-					},
-				}
-				return clientHello, nil
-			},
-			Weights: &tls.Weights{},
+	}
+}
+
+// secondaryIOS26Spec returns the Secondary ClientHello of iOS 26 and later,
+// offering the TLS versions in versions. The releases differ only in those.
+func secondaryIOS26Spec(versions []uint16) tls.ClientHelloSpec {
+	return tls.ClientHelloSpec{
+		CipherSuites: []uint16{
+			tls.GREASE_PLACEHOLDER,
+			tls.TLS_AES_256_GCM_SHA384,
+			tls.TLS_CHACHA20_POLY1305_SHA256,
+			tls.TLS_AES_128_GCM_SHA256,
+			tls.TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384,
+			tls.TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256,
+			tls.TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256,
+			tls.TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384,
+			tls.TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256,
+			tls.TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256,
+			tls.TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA,
+			tls.TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA,
+			tls.TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA,
+			tls.TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA,
+			tls.TLS_RSA_WITH_AES_256_GCM_SHA384,
+			tls.TLS_RSA_WITH_AES_128_GCM_SHA256,
+			tls.TLS_RSA_WITH_AES_256_CBC_SHA,
+			tls.TLS_RSA_WITH_AES_128_CBC_SHA,
+			tls.TLS_ECDHE_ECDSA_WITH_3DES_EDE_CBC_SHA,
+			tls.TLS_ECDHE_RSA_WITH_3DES_EDE_CBC_SHA,
+			tls.TLS_RSA_WITH_3DES_EDE_CBC_SHA,
 		},
-		map[http2.SettingID]uint32{
-			http2.SettingEnablePush:           0,
-			http2.SettingInitialWindowSize:    2097152,
-			http2.SettingMaxConcurrentStreams: 100,
+		CompressionMethods: []uint8{
+			tls.CompressionNone,
 		},
-		[]http2.SettingID{
-			http2.SettingEnablePush,
-			http2.SettingInitialWindowSize,
-			http2.SettingMaxConcurrentStreams,
+		Extensions: []tls.TLSExtension{
+			&tls.UtlsGREASEExtension{},
+			&tls.SNIExtension{},
+			&tls.ExtendedMasterSecretExtension{},
+			&tls.RenegotiationInfoExtension{Renegotiation: tls.RenegotiateNever},
+			&tls.SupportedCurvesExtension{Curves: []tls.CurveID{
+				tls.CurveID(tls.GREASE_PLACEHOLDER),
+				tls.X25519MLKEM768,
+				tls.X25519,
+				tls.CurveP256,
+				tls.CurveP384,
+				tls.CurveP521,
+			}},
+			&tls.SupportedPointsExtension{SupportedPoints: []byte{0x00}},
+			&tls.ALPNExtension{AlpnProtocols: []string{"h2", "http/1.1"}},
+			&tls.StatusRequestExtension{},
+			&tls.SignatureAlgorithmsExtension{SupportedSignatureAlgorithms: []tls.SignatureScheme{
+				tls.ECDSAWithP256AndSHA256,
+				tls.PSSWithSHA256,
+				tls.PKCS1WithSHA256,
+				tls.ECDSAWithP384AndSHA384,
+				tls.PSSWithSHA384,
+				tls.PSSWithSHA384,
+				tls.PKCS1WithSHA384,
+				tls.PSSWithSHA512,
+				tls.PKCS1WithSHA512,
+				tls.PKCS1WithSHA1,
+			}},
+			&tls.SCTExtension{},
+			&tls.KeyShareExtension{KeyShares: []tls.KeyShare{
+				{Group: tls.CurveID(tls.GREASE_PLACEHOLDER), Data: []byte{0}},
+				{Group: tls.X25519MLKEM768},
+				{Group: tls.X25519},
+			}},
+			&tls.PSKKeyExchangeModesExtension{Modes: []uint8{
+				tls.PskModeDHE,
+			}},
+			&tls.SupportedVersionsExtension{Versions: versions},
+			&tls.UtlsCompressCertExtension{Algorithms: []tls.CertCompressionAlgo{
+				tls.CertCompressionZlib,
+			}},
+			&tls.UtlsGREASEExtension{},
 		},
-		[]string{
-			":method",
-			":scheme",
-			":path",
-			":authority",
+	}
+}
+
+// standardIOSSpec returns the Standard ClientHello of iOS releases before 26.
+func standardIOSSpec() tls.ClientHelloSpec {
+	return tls.ClientHelloSpec{
+		CipherSuites: []uint16{
+			tls.GREASE_PLACEHOLDER,
+			0x1301,
+			0x1302,
+			0x1303,
+			0xc02c,
+			0xc02b,
+			0xcca9,
+			0xc030,
+			0xc02f,
+			0xcca8,
+			0xc00a,
+			0xc009,
+			0xc014,
+			0xc013,
 		},
-		uint32(10485760),
-		[]http2.Priority{},
-		&http2.PriorityParam{},
-		0, false, nil, nil, 0, nil, false,
-	)
-	// SecondaryIOS is the fallback Secondary handshake for iOS versions before
-	// 26 when Standard is refused. JA4 t13d2013h2_a09f3c656075_7f0f34a4126d.
-	SecondaryIOS = profiles.NewClientProfile(
-		tls.ClientHelloID{
-			Client:               "SecondaryIOS",
-			RandomExtensionOrder: false,
-			Version:              "1.0.0",
-			Seed:                 nil,
-			SpecFactory: func() (tls.ClientHelloSpec, error) {
-				clientHello := tls.ClientHelloSpec{
-					CipherSuites: []uint16{
-						tls.GREASE_PLACEHOLDER,
-						0x1301,
-						0x1302,
-						0x1303,
-						0xc02c,
-						0xc02b,
-						0xcca9,
-						0xc030,
-						0xc02f,
-						0xcca8,
-						0xc00a,
-						0xc009,
-						0xc014,
-						0xc013,
-						0x9d,
-						0x9c,
-						0x35,
-						0x2f,
-						0xc008,
-						0xc012,
-						0xa,
-					},
-					CompressionMethods: []uint8{tls.CompressionNone},
-					Extensions: []tls.TLSExtension{
-						&tls.UtlsGREASEExtension{},
-						&tls.SNIExtension{},
-						&tls.ExtendedMasterSecretExtension{},
-						&tls.RenegotiationInfoExtension{Renegotiation: tls.RenegotiateOnceAsClient},
-						&tls.SupportedCurvesExtension{Curves: []tls.CurveID{
-							tls.CurveID(tls.GREASE_PLACEHOLDER),
-							tls.X25519,
-							tls.CurveP256,
-							tls.CurveP384,
-							tls.CurveP521,
-						}},
-						&tls.SupportedPointsExtension{SupportedPoints: []byte{
-							tls.PointFormatUncompressed,
-						}},
-						&tls.ALPNExtension{AlpnProtocols: []string{"h2", "http/1.1"}},
-						&tls.StatusRequestExtension{},
-						&tls.SignatureAlgorithmsExtension{SupportedSignatureAlgorithms: []tls.SignatureScheme{
-							tls.ECDSAWithP256AndSHA256,
-							tls.PSSWithSHA256,
-							tls.PKCS1WithSHA256,
-							tls.ECDSAWithP384AndSHA384,
-							tls.PSSWithSHA384,
-							tls.PSSWithSHA384,
-							tls.PKCS1WithSHA384,
-							tls.PSSWithSHA512,
-							tls.PKCS1WithSHA512,
-							tls.PKCS1WithSHA1,
-						}},
-						&tls.SCTExtension{},
-						&tls.KeyShareExtension{KeyShares: []tls.KeyShare{
-							{Group: tls.CurveID(tls.GREASE_PLACEHOLDER), Data: []byte{0}},
-							{Group: tls.X25519},
-						}},
-						&tls.PSKKeyExchangeModesExtension{Modes: []uint8{
-							tls.PskModeDHE,
-						}},
-						&tls.SupportedVersionsExtension{Versions: []uint16{
-							tls.GREASE_PLACEHOLDER,
-							tls.VersionTLS13,
-							tls.VersionTLS12,
-							tls.VersionTLS11,
-							tls.VersionTLS10,
-						}},
-						&tls.UtlsCompressCertExtension{Algorithms: []tls.CertCompressionAlgo{
-							tls.CertCompressionZlib,
-						}},
-						&tls.UtlsGREASEExtension{},
-					},
-				}
-				return clientHello, nil
-			},
+		CompressionMethods: []uint8{tls.CompressionNone},
+		Extensions: []tls.TLSExtension{
+			&tls.UtlsGREASEExtension{},
+			&tls.SNIExtension{},
+			&tls.ExtendedMasterSecretExtension{},
+			&tls.RenegotiationInfoExtension{Renegotiation: tls.RenegotiateNever},
+			&tls.SupportedCurvesExtension{Curves: []tls.CurveID{
+				tls.CurveID(tls.GREASE_PLACEHOLDER),
+				tls.X25519,
+				tls.CurveP256,
+				tls.CurveP384,
+				tls.CurveP521,
+			}},
+			&tls.SupportedPointsExtension{SupportedPoints: []byte{0}},
+			&tls.ALPNExtension{AlpnProtocols: []string{"h2", "http/1.1"}},
+			&tls.StatusRequestExtension{},
+			&tls.SignatureAlgorithmsExtension{SupportedSignatureAlgorithms: []tls.SignatureScheme{
+				tls.ECDSAWithP256AndSHA256,
+				tls.PSSWithSHA256,
+				tls.PKCS1WithSHA256,
+				tls.ECDSAWithP384AndSHA384,
+				tls.PSSWithSHA384,
+				tls.PSSWithSHA384,
+				tls.PKCS1WithSHA384,
+				tls.PSSWithSHA512,
+				tls.PKCS1WithSHA512,
+				tls.PKCS1WithSHA1,
+			}},
+			&tls.SCTExtension{},
+			&tls.KeyShareExtension{KeyShares: []tls.KeyShare{
+				{Group: tls.CurveID(tls.GREASE_PLACEHOLDER), Data: []byte{0}},
+				{Group: tls.X25519},
+			}},
+			&tls.PSKKeyExchangeModesExtension{Modes: []uint8{
+				tls.PskModeDHE,
+			}},
+			&tls.SupportedVersionsExtension{Versions: []uint16{
+				tls.GREASE_PLACEHOLDER,
+				tls.VersionTLS13,
+				tls.VersionTLS12,
+			}},
+			&tls.UtlsCompressCertExtension{Algorithms: []tls.CertCompressionAlgo{
+				tls.CertCompressionZlib,
+			}},
+			&tls.UtlsGREASEExtension{},
+			&tls.UtlsPaddingExtension{GetPaddingLen: tls.BoringPaddingStyle},
 		},
-		map[http2.SettingID]uint32{
-			http2.SettingEnablePush:           0,
-			http2.SettingInitialWindowSize:    2097152,
-			http2.SettingMaxConcurrentStreams: 100,
+	}
+}
+
+// secondaryIOSSpec returns the Secondary ClientHello of iOS releases before 26.
+func secondaryIOSSpec() tls.ClientHelloSpec {
+	return tls.ClientHelloSpec{
+		CipherSuites: []uint16{
+			tls.GREASE_PLACEHOLDER,
+			0x1301,
+			0x1302,
+			0x1303,
+			0xc02c,
+			0xc02b,
+			0xcca9,
+			0xc030,
+			0xc02f,
+			0xcca8,
+			0xc00a,
+			0xc009,
+			0xc014,
+			0xc013,
+			0x9d,
+			0x9c,
+			0x35,
+			0x2f,
+			0xc008,
+			0xc012,
+			0xa,
 		},
-		[]http2.SettingID{
-			http2.SettingEnablePush,
-			http2.SettingInitialWindowSize,
-			http2.SettingMaxConcurrentStreams,
+		CompressionMethods: []uint8{tls.CompressionNone},
+		Extensions: []tls.TLSExtension{
+			&tls.UtlsGREASEExtension{},
+			&tls.SNIExtension{},
+			&tls.ExtendedMasterSecretExtension{},
+			&tls.RenegotiationInfoExtension{Renegotiation: tls.RenegotiateOnceAsClient},
+			&tls.SupportedCurvesExtension{Curves: []tls.CurveID{
+				tls.CurveID(tls.GREASE_PLACEHOLDER),
+				tls.X25519,
+				tls.CurveP256,
+				tls.CurveP384,
+				tls.CurveP521,
+			}},
+			&tls.SupportedPointsExtension{SupportedPoints: []byte{
+				tls.PointFormatUncompressed,
+			}},
+			&tls.ALPNExtension{AlpnProtocols: []string{"h2", "http/1.1"}},
+			&tls.StatusRequestExtension{},
+			&tls.SignatureAlgorithmsExtension{SupportedSignatureAlgorithms: []tls.SignatureScheme{
+				tls.ECDSAWithP256AndSHA256,
+				tls.PSSWithSHA256,
+				tls.PKCS1WithSHA256,
+				tls.ECDSAWithP384AndSHA384,
+				tls.PSSWithSHA384,
+				tls.PSSWithSHA384,
+				tls.PKCS1WithSHA384,
+				tls.PSSWithSHA512,
+				tls.PKCS1WithSHA512,
+				tls.PKCS1WithSHA1,
+			}},
+			&tls.SCTExtension{},
+			&tls.KeyShareExtension{KeyShares: []tls.KeyShare{
+				{Group: tls.CurveID(tls.GREASE_PLACEHOLDER), Data: []byte{0}},
+				{Group: tls.X25519},
+			}},
+			&tls.PSKKeyExchangeModesExtension{Modes: []uint8{
+				tls.PskModeDHE,
+			}},
+			&tls.SupportedVersionsExtension{Versions: []uint16{
+				tls.GREASE_PLACEHOLDER,
+				tls.VersionTLS13,
+				tls.VersionTLS12,
+				tls.VersionTLS11,
+				tls.VersionTLS10,
+			}},
+			&tls.UtlsCompressCertExtension{Algorithms: []tls.CertCompressionAlgo{
+				tls.CertCompressionZlib,
+			}},
+			&tls.UtlsGREASEExtension{},
 		},
-		[]string{
-			":method",
-			":scheme",
-			":path",
-			":authority",
-		},
-		uint32(10485760),
-		[]http2.Priority{},
-		&http2.PriorityParam{},
-		0, false, nil, nil, 0, nil, false,
-	)
-)
+	}
+}
