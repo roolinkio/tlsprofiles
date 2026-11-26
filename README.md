@@ -10,10 +10,12 @@ Documentation: <https://docs.roolink.io>
 ## Table of Contents
 
 <!-- toc -->
+
 - [The profiles](#the-profiles)
 - [Go](#go)
 - [Python and Node](#python-and-node)
 - [Verifying a client](#verifying-a-client)
+
 <!-- tocstop -->
 
 ## The profiles
@@ -32,22 +34,22 @@ Standard and Secondary. The handshake also changes between iOS releases,
 so each family has variants keyed on the `ios` version in the Roolink sensor
 response.
 
-| `ios` in the response | Standard | Secondary |
-| --- | --- | --- |
-| 27 and later | `StandardIOS27` | `SecondaryIOS26_2` |
-| 26.2 to 26.x | `StandardIOS26_2` | `SecondaryIOS26_2` |
-| 26.0 and 26.1 | `StandardIOS26` | `SecondaryIOS26` |
-| Older | `StandardIOS` | `SecondaryIOS` |
+| `ios` in the response | Standard          | Secondary          |
+| --------------------- | ----------------- | ------------------ |
+| 27 and later          | `StandardIOS27`   | `SecondaryIOS26_2` |
+| 26.2 to 26.x          | `StandardIOS26_2` | `SecondaryIOS26_2` |
+| 26.0 and 26.1         | `StandardIOS26`   | `SecondaryIOS26`   |
+| Older                 | `StandardIOS`     | `SecondaryIOS`     |
 
 Start with Standard. If the app refuses the session although the sensor is fresh
 and the cookies are set, switch to Secondary. Note which one an app accepts.
 
-| Profile | JA4 | HTTP/2 |
-| --- | --- | --- |
-| `StandardIOS27` | `t13d1313h2_f57a46bbacb6_7f0f34a4126d` | `2:0;4:2097152;3:100;9:1\|10485760\|0\|m,s,p,a` |
-| `StandardIOS26_2`, `StandardIOS26` | `t13d1313h2_f57a46bbacb6_7f0f34a4126d` | `2:0;4:2097152;3:100;9:1\|10485760\|0\|m,s,p,a` |
+| Profile                                              | JA4                                    | HTTP/2                                                                                |
+| ---------------------------------------------------- | -------------------------------------- | ------------------------------------------------------------------------------------- |
+| `StandardIOS27`                                      | `t13d1313h2_f57a46bbacb6_7f0f34a4126d` | `2:0;4:2097152;3:100;9:1\|10485760\|0\|m,s,p,a`                                       |
+| `StandardIOS26_2`, `StandardIOS26`                   | `t13d1313h2_f57a46bbacb6_7f0f34a4126d` | `2:0;4:2097152;3:100;9:1\|10485760\|0\|m,s,p,a`                                       |
 | `SecondaryIOS26_2`, `SecondaryIOS26`, `SecondaryIOS` | `t13d2013h2_a09f3c656075_7f0f34a4126d` | Secondary 26.x: as above. `SecondaryIOS`: `2:0;4:2097152;3:100\|10485760\|0\|m,s,p,a` |
-| `StandardIOS` | `t13d1314h2_f57a46bbacb6_e42f34c56612` | `2:0;4:2097152;3:100\|10485760\|0\|m,s,p,a` |
+| `StandardIOS`                                        | `t13d1314h2_f57a46bbacb6_e42f34c56612` | `2:0;4:2097152;3:100\|10485760\|0\|m,s,p,a`                                           |
 
 Standard and Secondary differ in cipher-suite order and count (Secondary adds
 the legacy TLS 1.2 suites), in the TLS versions offered, and in whether a
@@ -85,11 +87,11 @@ the session.
 Each entry in `profiles.json` defines one profile using the keys accepted by the
 shared library's `customTlsClient` payload:
 
-| Key | Description |
-| --- | --- |
-| `ja3String` | Cipher suites, extensions in order, curves, and point formats. GREASE placeholders use `2570`. |
-| `supportedSignatureAlgorithms`, `supportedVersions`, `keyShareCurves`, `certCompressionAlgos`, `alpnProtocols` | Extension contents not encoded in the JA3 string. |
-| `h2Settings`, `h2SettingsOrder`, `pseudoHeaderOrder`, `connectionFlow` | HTTP/2 SETTINGS frame, frame order, pseudo-header order, and connection window. `UNKNOWN_SETTING_9` represents `NO_RFC7540_PRIORITIES`. |
+| Key                                                                                                            | Description                                                                                                                             |
+| -------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `ja3String`                                                                                                    | Cipher suites, extensions in order, curves, and point formats. GREASE placeholders use `2570`.                                          |
+| `supportedSignatureAlgorithms`, `supportedVersions`, `keyShareCurves`, `certCompressionAlgos`, `alpnProtocols` | Extension contents not encoded in the JA3 string.                                                                                       |
+| `h2Settings`, `h2SettingsOrder`, `pseudoHeaderOrder`, `connectionFlow`                                         | HTTP/2 SETTINGS frame, frame order, pseudo-header order, and connection window. `UNKNOWN_SETTING_9` represents `NO_RFC7540_PRIORITIES`. |
 
 Node passes an entry directly as `customTlsClient` with
 `withRandomTLSExtensionOrder: false` and `disableHttp3: true`. Python requires a
